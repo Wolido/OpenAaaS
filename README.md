@@ -342,6 +342,10 @@ OpenAaaS/
 
 arXiv:2605.13618 — [https://arxiv.org/abs/2605.13618](https://arxiv.org/abs/2605.13618)
 
+相关论文：Huang, X., Liu, Y., Shi, S. et al. Trillion-scale integrated framework for high-throughput materials databases and seamless sharing. *Nature Communications* **17**, 11401 (2026). [https://doi.org/10.1038/s41467-026-78223-3](https://doi.org/10.1038/s41467-026-78223-3)
+
+「六元高熵合金描述符数据库」服务的数据来自该论文构建的数据库。
+
 ---
 
 ## 参与贡献
