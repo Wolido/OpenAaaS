@@ -345,6 +345,10 @@ OpenAaaS/
 
 arXiv:2605.13618 — [https://arxiv.org/abs/2605.13618](https://arxiv.org/abs/2605.13618)
 
+Related paper: Huang, X., Liu, Y., Shi, S. et al. Trillion-scale integrated framework for high-throughput materials databases and seamless sharing. *Nature Communications* **17**, 11401 (2026). https://doi.org/10.1038/s41467-026-78223-3
+
+The data behind the "Six-Component High-Entropy Alloy Descriptor Database" service comes from the database built in this paper.
+
 ---
 
 ## Contributing
