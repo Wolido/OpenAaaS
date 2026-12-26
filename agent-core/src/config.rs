@@ -215,6 +215,10 @@ pub struct ExecutorConfig {
     #[serde(default)]
     pub enable_host_access: bool,
 
+    /// 是否禁用任务容器网络（开启后 docker run 追加 --network none，默认 false 即有网络）
+    #[serde(default)]
+    pub disable_network: bool,
+
     /// GPU 挂载配置（可选，默认关闭）
     pub gpu: Option<GpuConfig>,
 }
@@ -316,6 +320,7 @@ impl Default for ExecutorConfig {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         }
     }
@@ -476,6 +481,19 @@ impl Config {
             lines.push("enable_host_access = true".to_string());
         } else {
             lines.push("# enable_host_access = false".to_string());
+        }
+        lines.push(
+            "# 是否禁用任务容器网络（可选，true = docker run 追加 --network none，断开容器一切对外网络与 DNS）"
+                .to_string(),
+        );
+        lines.push(
+            "# 提示：与 enable_host_access 同时开启时断网生效，宿主机映射也不通；断网不影响宿主机 agent-core 与 server 的文件/结果交互"
+                .to_string(),
+        );
+        if self.executor.disable_network {
+            lines.push("disable_network = true".to_string());
+        } else {
+            lines.push("# disable_network = false".to_string());
         }
         if let Some(ref gpu) = self.executor.gpu {
             lines.push("# GPU 挂载（v1 仅支持 nvidia；amd / intel 预留）".to_string());
@@ -970,6 +988,7 @@ name = "my-agent"
                 custom_entrypoint: None,
                 custom_args: None,
                 enable_host_access: false,
+                disable_network: false,
                 gpu: None,
             },
             paths: PathConfig {
@@ -1240,6 +1259,7 @@ name = "my-agent"
                 custom_entrypoint: None,
                 custom_args: None,
                 enable_host_access: false,
+                disable_network: false,
                 gpu: None,
             },
             paths: PathConfig {
@@ -1555,6 +1575,7 @@ memory_limit = "1g"
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         assert_eq!(config.get_entrypoint(), Some(vec!["bash".to_string()]));
@@ -1573,6 +1594,7 @@ memory_limit = "1g"
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         assert_eq!(
@@ -1740,6 +1762,88 @@ enable_host_access = true
 
         // Assert
         assert!(config.executor.enable_host_access);
+    }
+
+    #[test]
+    fn test_runtime_toml_includes_disable_network_comment() {
+        // Arrange
+        let config = Config::default();
+
+        // Act
+        let toml_str = config.to_runtime_toml();
+
+        // Assert
+        assert!(
+            toml_str.contains("# disable_network = false"),
+            "运行时 TOML 应在 [executor] 段以注释形式包含 disable_network 字段说明，当前输出:\n{}",
+            toml_str
+        );
+    }
+
+    #[test]
+    fn test_executor_config_default_disable_network_is_false() {
+        // Arrange
+        let executor = ExecutorConfig::default();
+
+        // Assert
+        assert!(!executor.disable_network);
+    }
+
+    #[test]
+    fn test_executor_config_deserialize_without_disable_network_defaults_to_false() {
+        // Arrange: 模拟旧配置文件，executor 节不含 disable_network
+        let toml_str = r#"
+[executor]
+image = "custom-executor:v1"
+capacity = 4
+"#;
+
+        // Act
+        let config: Config = toml::from_str(toml_str).unwrap();
+
+        // Assert
+        assert!(!config.executor.disable_network);
+    }
+
+    #[test]
+    fn test_executor_config_deserialize_with_disable_network_true() {
+        // Arrange
+        let toml_str = r#"
+[executor]
+disable_network = true
+"#;
+
+        // Act
+        let config: Config = toml::from_str(toml_str).unwrap();
+
+        // Assert
+        assert!(config.executor.disable_network);
+    }
+
+    #[test]
+    fn test_runtime_toml_disable_network_true_outputs_value() {
+        // Arrange
+        let config = Config {
+            executor: ExecutorConfig {
+                disable_network: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+
+        // Act
+        let toml_str = config.to_runtime_toml();
+
+        // Assert
+        assert!(
+            toml_str.contains("disable_network = true"),
+            "显式开启 disable_network 时应输出非注释的配置行，当前输出:\n{}",
+            toml_str
+        );
+        assert!(
+            !toml_str.contains("# disable_network = false"),
+            "显式开启 disable_network 时不应再输出注释示例行"
+        );
     }
 
     // ========== GPU 支持测试（TDD 红阶段） ==========
