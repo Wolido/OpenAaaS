@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-26
+
 ### 新增
 - `ExecutorConfig` 新增 `disable_network: bool` 配置项（默认 `false`，不影响现有网络）。设为 `true` 后任务容器启动时通过 `docker run --network none` 断网；节点级开关，对该节点所有任务生效，与 `enable_host_access` 同开时断网生效。`config.toml.example` 与 README 已同步更新。
 
