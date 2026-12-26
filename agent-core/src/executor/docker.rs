@@ -263,6 +263,12 @@ impl DockerExecutor {
             self.config.get_command_args(&task.task_id)
         );
 
+        // 禁用任务容器网络（可选，默认关闭）
+        if self.config.disable_network {
+            info!("任务 {} 已开启容器断网（--network none）", task.task_id);
+            cmd.arg("--network").arg("none");
+        }
+
         cmd.arg(&self.config.image);
 
         // 添加命令参数
@@ -562,6 +568,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         }
     }
@@ -957,6 +964,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -990,6 +998,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -1020,6 +1029,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -1054,6 +1064,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -1085,6 +1096,7 @@ mod tests {
             custom_entrypoint: None,
             custom_args: None,
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -1116,6 +1128,7 @@ mod tests {
             custom_entrypoint: Some(vec!["/bin/sh".to_string(), "-c".to_string()]),
             custom_args: Some(vec!["echo".to_string(), "hello".to_string()]),
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
         };
         let temp_dir = TempDir::new().unwrap();
@@ -1146,6 +1159,7 @@ mod tests {
         // Arrange
         let config = ExecutorConfig {
             enable_host_access: true,
+            disable_network: false,
             gpu: None,
             executor_type: ExecutorType::Standard,
             image: "test-executor:latest".to_string(),
@@ -1188,6 +1202,7 @@ mod tests {
         // Arrange
         let config = ExecutorConfig {
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
             executor_type: ExecutorType::Standard,
             image: "test-executor:latest".to_string(),
@@ -1221,10 +1236,88 @@ mod tests {
     }
 
     #[test]
+    fn test_build_run_command_adds_network_none_when_disable_network_is_true() {
+        // Arrange
+        let config = ExecutorConfig {
+            disable_network: true,
+            gpu: None,
+            executor_type: ExecutorType::Standard,
+            image: "test-executor:latest".to_string(),
+            capacity: 5,
+            timeout_minutes: 10,
+            memory_limit: None,
+            working_dir: "/workspace".to_string(),
+            script_path: None,
+            custom_entrypoint: None,
+            custom_args: None,
+            enable_host_access: false,
+        };
+        let temp_dir = TempDir::new().unwrap();
+        let executor = DockerExecutor::new(
+            config,
+            temp_dir.path().to_path_buf(),
+            Arc::new(LiveRegistry::new()),
+        );
+
+        let task = create_test_task("test-task-disable-network");
+        let workspace = temp_dir.path().join("workspace");
+
+        // Act
+        let cmd = executor.build_run_command(&task, &workspace, &[]);
+        let args = command_args(&cmd);
+
+        // Assert
+        let pos = args
+            .iter()
+            .position(|arg| arg == "--network")
+            .expect("应包含 --network 参数");
+        assert_eq!(args[pos + 1], "none", "--network 后应紧跟 none");
+    }
+
+    #[test]
+    fn test_build_run_command_does_not_add_network_when_disable_network_is_false() {
+        // Arrange
+        let config = ExecutorConfig {
+            disable_network: false,
+            gpu: None,
+            executor_type: ExecutorType::Standard,
+            image: "test-executor:latest".to_string(),
+            capacity: 5,
+            timeout_minutes: 10,
+            memory_limit: None,
+            working_dir: "/workspace".to_string(),
+            script_path: None,
+            custom_entrypoint: None,
+            custom_args: None,
+            enable_host_access: false,
+        };
+        let temp_dir = TempDir::new().unwrap();
+        let executor = DockerExecutor::new(
+            config,
+            temp_dir.path().to_path_buf(),
+            Arc::new(LiveRegistry::new()),
+        );
+
+        let task = create_test_task("test-task-enable-network");
+        let workspace = temp_dir.path().join("workspace");
+
+        // Act
+        let cmd = executor.build_run_command(&task, &workspace, &[]);
+        let args = command_args(&cmd);
+
+        // Assert
+        assert!(
+            !args.contains(&"--network".to_string()),
+            "disable_network 为 false 时不应包含 --network"
+        );
+    }
+
+    #[test]
     fn test_build_run_command_no_gpus_when_gpu_not_configured() {
         // Arrange: 未配置 gpu
         let config = ExecutorConfig {
             enable_host_access: false,
+            disable_network: false,
             gpu: None,
             executor_type: ExecutorType::Standard,
             image: "test-executor:latest".to_string(),
@@ -1264,6 +1357,7 @@ mod tests {
         for devices in [None, Some("all".to_string())] {
             let config = ExecutorConfig {
                 enable_host_access: false,
+                disable_network: false,
                 gpu: Some(GpuConfig {
                     vendor: GpuVendor::Nvidia,
                     devices: devices.clone(),
@@ -1311,6 +1405,7 @@ mod tests {
         // Arrange: nvidia + devices = "0,1"
         let config = ExecutorConfig {
             enable_host_access: false,
+            disable_network: false,
             gpu: Some(GpuConfig {
                 vendor: GpuVendor::Nvidia,
                 devices: Some("0,1".to_string()),
@@ -1352,6 +1447,7 @@ mod tests {
         // Arrange: --add-host 与 -m 共存时验证 --gpus 的参数顺序
         let config = ExecutorConfig {
             enable_host_access: true,
+            disable_network: false,
             gpu: Some(GpuConfig {
                 vendor: GpuVendor::Nvidia,
                 devices: Some("0,1".to_string()),
