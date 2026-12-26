@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 安全
+- 升级 `serde_json` 至 1.0.157、`url` 至 2.5.9、`cookie` 至 0.18.3，修复 RUSTSEC-2026-0650、RUSTSEC-2026-0649、RUSTSEC-2026-0659、RUSTSEC-2026-0592、RUSTSEC-2026-0594。
+
 ### Fixed
 - 统一版本号：`package.json` 与 `src-tauri/tauri.conf.json` 由 0.7.0 对齐到 0.7.1，与 `src-tauri/Cargo.toml` 及已发布的 `client-app-v0.7.1` 一致
 

@@ -109,7 +109,17 @@ jobs:
         working-directory: dash
         run: |
           uv export --format requirements-txt --no-dev --no-editable --no-hashes > /tmp/requirements-dash.txt
-          pip-audit -r /tmp/requirements-dash.txt
+          # Last-resort ignore for an unfixable advisory (review date: 2027-01-26):
+          # - ID: CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9
+          # - Affected component: pillow 13.0.0 (ImageMath INT32_MIN / -1 integer divide/modulo SIGFPE)
+          # - Dependency path: open-aaas-dashboard -> streamlit -> pillow 13.0.0
+          # - No reachable fixed version: PyPI latest pillow is 13.0.0 (checked 2026-12-26);
+          #   OSV range is introduced 0 / last_affected 13.0.0 with no fixed release;
+          #   streamlit requires `pillow<14,>=9.2.0`, so every allowed version is affected.
+          # - Risk: crash (DoS) only if the app performs ImageMath div/mod with a -1 operand
+          #   on a crafted mode-I image; dash does not use ImageMath. Recheck when Pillow or
+          #   streamlit releases a compatible fix (tracking: https://github.com/python-pillow/Pillow/security/advisories/GHSA-rr9w-vmjp-9cg9).
+          pip-audit -r /tmp/requirements-dash.txt --ignore-vuln CVE-2026-137940
       - name: pip-audit (openaaas-mcp-adapter)
         working-directory: openaaas-mcp-adapter
         run: |
