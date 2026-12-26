@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 安全
+- 升级 `serde_json` 至 1.0.157、`url` 至 2.5.9，修复 RUSTSEC-2026-0650、RUSTSEC-2026-0649、RUSTSEC-2026-0659、RUSTSEC-2026-0592。
+
 ## [0.1.2] - 2026-07-28
 
 ### Added
