@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `ExecutorConfig` 新增 `disable_network: bool` 配置项（默认 `false`，不影响现有网络）。设为 `true` 后任务容器启动时通过 `docker run --network none` 断网；节点级开关，对该节点所有任务生效，与 `enable_host_access` 同开时断网生效。`config.toml.example` 与 README 已同步更新。
 
 ### 安全
+- 升级 `serde_json` 至 1.0.157、`url` 至 2.5.9，修复 RUSTSEC-2026-0650、RUSTSEC-2026-0649、RUSTSEC-2026-0659、RUSTSEC-2026-0592。
 - 升级 `quinn` / `quinn-proto` / `quinn-udp`，修复 RUSTSEC-2026-0523、RUSTSEC-2026-0524、RUSTSEC-2026-0538。
 
 ## [0.6.0] - 2026-11-13
