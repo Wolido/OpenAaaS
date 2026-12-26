@@ -243,6 +243,7 @@ capacity = 2                         # 并发任务数
 timeout_minutes = 0                  # 任务超时（分钟），0 表示不限制
 # memory_limit = "4g"                # 内存限制（可选）
 # enable_host_access = false         # 允许容器访问宿主机服务（需 Docker 20.10+，默认 false）
+# disable_network = false           # 禁用任务容器网络（true = docker run --network none，默认 false 走 Docker 默认网络）
 # gpu.vendor = "nvidia"              # GPU 厂商（v1 仅支持 nvidia；amd / intel 预留，默认关闭）
 # gpu.devices = "all"                # 挂载的 GPU："all" 或 "0,1" 等索引列表
 working_dir = "/workspace"           # 容器内工作目录
@@ -263,7 +264,7 @@ readonly = true                      # 是否只读
 
 - **server**: 连接 Server 的相关配置，`base_url` 必填。
 - **agent**: `service_id` 和 `api_key` 由 `register` 命令自动填充，无需手动填写。
-- **executor**: 任务执行器配置。`executor_type` 支持 `standard`（容器默认 ENTRYPOINT）、`bash`、`python`、`custom`；`capacity` 控制并发任务数；`enable_host_access`（默认 `false`）设为 `true` 后容器可通过 `host.docker.internal` 访问宿主机服务，需 Docker 20.10+。安全提示：开启后容器可访问宿主机上监听 `0.0.0.0` 的所有服务，仅建议管理员在配置文件中显式开启。提示：Docker Desktop（macOS / Windows）与 OrbStack 等桌面运行时已内置 `host.docker.internal` 解析，开启此功能冗余但无害；仅 Linux 原生 Docker Engine 需要开启。`gpu.vendor` / `gpu.devices` 配置 GPU 挂载（默认关闭，v1 仅支持 nvidia），详见 [GPU 挂载](#gpu-挂载可选)。
+- **executor**: 任务执行器配置。`executor_type` 支持 `standard`（容器默认 ENTRYPOINT）、`bash`、`python`、`custom`；`capacity` 控制并发任务数；`enable_host_access`（默认 `false`）设为 `true` 后容器可通过 `host.docker.internal` 访问宿主机服务，需 Docker 20.10+。安全提示：开启后容器可访问宿主机上监听 `0.0.0.0` 的所有服务，仅建议管理员在配置文件中显式开启。提示：Docker Desktop（macOS / Windows）与 OrbStack 等桌面运行时已内置 `host.docker.internal` 解析，开启此功能冗余但无害；仅 Linux 原生 Docker Engine 需要开启。`disable_network`（默认 `false`）设为 `true` 后任务容器启动时追加 `--network none`，断开容器一切对外网络与 DNS；这是节点级开关，对该节点所有任务生效，与 `enable_host_access` 同开时断网生效（宿主机映射也不通）。容器断网不影响宿主机 agent-core 与 server 的文件/结果交互，但若容器内任务需调用远端 LLM API 会失败。`gpu.vendor` / `gpu.devices` 配置 GPU 挂载（默认关闭，v1 仅支持 nvidia），详见 [GPU 挂载](#gpu-挂载可选)。
 - **paths**: `data_dir` 存放日志和运行时数据。`[[paths.mounts]]` 定义额外挂载到执行器容器的目录，常用于挂载配置文件或共享数据。
 
 首次运行后无需手动修改大部分配置。若需调整，直接编辑 `config.toml` 后重启即可。

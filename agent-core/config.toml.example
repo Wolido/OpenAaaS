@@ -40,6 +40,11 @@ working_dir = "/workspace"
 # 安全风险：开启后任务容器可访问宿主机上监听 0.0.0.0 的所有服务，请谨慎开启
 # 提示：Docker Desktop（macOS / Windows）与 OrbStack 等桌面运行时已内置 host.docker.internal 解析，开启此功能冗余但无害；仅 Linux 原生 Docker Engine 需要开启
 # enable_host_access = false
+# 是否禁用任务容器网络（可选，默认 false 走 Docker 默认网络）
+# 设为 true 时 docker run 追加 --network none，断开容器一切对外网络与 DNS；节点级开关，对该节点所有任务生效
+# 容器断网不影响宿主机 agent-core 与 server 的文件/结果交互；若容器内任务需调用远端 LLM API 会失败
+# 与 enable_host_access 同时开启时断网生效，宿主机映射也不通
+# disable_network = false
 # GPU 挂载（可选，v1 仅支持 nvidia；amd / intel 预留，默认关闭）
 # 安全风险：开启后所有任务容器都获得 GPU 访问权（docker --gpus 参数挂载），仅建议管理员显式开启
 # 平台要求：仅 Linux / WSL2 支持（Linux 需安装 nvidia-container-toolkit）；macOS 与 Windows 原生不支持，配置了会启动报错
