@@ -18,7 +18,7 @@ colored = "3.1"
 thiserror = "2.0"
 dirs = "7.0"
 chrono = { version = "0.4", features = ["serde"] }
-rpassword = "7.3"
+rpassword = "8.0"
 
 [dev-dependencies]
 tokio-test = "0.4"
