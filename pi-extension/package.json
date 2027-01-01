@@ -39,7 +39,7 @@
     "test": "node --experimental-strip-types --test 'test/*.test.ts'"
   },
   "dependencies": {
-    "adm-zip": "^0.6.0",
+    "adm-zip": "^0.7.2",
     "mime-types": "^3.0.2"
   },
   "peerDependencies": {
